@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ServiceMS · แผนผังการทำงานของระบบ (Workflow Blueprint)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bp1:#0a1a33; --bp2:#102a52; --line:rgba(120,170,235,.18); --line-2:rgba(120,170,235,.32);
+  --txt:#e8f0fb; --txt-2:#9fb6d6; --txt-3:#6f88ad;
+  --navy:#3b82f6; --blue:#38bdf8; --green:#34d399; --amber:#fbbf24; --orange:#fb923c; --teal:#2dd4bf; --violet:#a78bfa; --red:#fb7185;
+  --r:14px; --mono:'IBM Plex Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  font-family:'IBM Plex Sans Thai',sans-serif; color:var(--txt);
+  background:
+    radial-gradient(1200px 600px at 80% -10%, rgba(56,189,248,.10), transparent 60%),
+    radial-gradient(900px 500px at 0% 100%, rgba(45,212,191,.08), transparent 55%),
+    linear-gradient(180deg,var(--bp1),#08152b 60%,#070f1f);
+  background-attachment:fixed; min-height:100vh; line-height:1.55;
+  -webkit-font-smoothing:antialiased;
+}
+/* blueprint grid texture */
+body::before{
+  content:""; position:fixed; inset:0; pointer-events:none; z-index:0;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+  background-size:34px 34px; mask-image:radial-gradient(circle at 50% 30%,#000 60%,transparent 100%);
+  opacity:.5;
+}
+.wrap{position:relative; z-index:1; max-width:1100px; margin:0 auto; padding:42px 22px 70px}
+
+/* ---------- header ---------- */
+.head{display:flex; align-items:flex-start; justify-content:space-between; gap:18px; flex-wrap:wrap; border-bottom:1px solid var(--line-2); padding-bottom:22px}
+.brand{display:flex; align-items:center; gap:14px}
+.logo{width:54px;height:54px;border-radius:15px;background:linear-gradient(135deg,#38bdf8,#1a4d8f);display:flex;align-items:center;justify-content:center;font-family:'Bai Jamjuree';font-weight:700;font-size:26px;color:#fff;box-shadow:0 8px 26px rgba(56,189,248,.35), inset 0 1px 0 rgba(255,255,255,.4)}
+.brand h1{font-family:'Bai Jamjuree';font-weight:700;font-size:23px;letter-spacing:.5px;color:#fff}
+.brand .sub{font-size:12px;color:var(--txt-2);font-family:var(--mono);letter-spacing:1px}
+.title-tag{text-align:right}
+.title-tag .doc{font-family:var(--mono);font-size:11px;letter-spacing:3px;color:var(--blue);text-transform:uppercase}
+.title-tag .big{font-family:'Bai Jamjuree';font-weight:700;font-size:20px;color:#fff;margin-top:2px}
+.title-tag .small{font-size:11px;color:var(--txt-3);font-family:var(--mono);margin-top:3px}
+
+/* ---------- architecture band ---------- */
+.arch{margin:26px 0 8px; display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:12px}
+.arch .node{position:relative;border:1px solid var(--line-2);border-radius:var(--r);padding:14px 14px 12px;background:linear-gradient(180deg,rgba(20,40,72,.7),rgba(12,26,48,.55));backdrop-filter:blur(2px)}
+.arch .node .k{font-family:var(--mono);font-size:10px;letter-spacing:2px;color:var(--blue);text-transform:uppercase}
+.arch .node .v{font-family:'Bai Jamjuree';font-weight:600;font-size:15px;margin-top:5px}
+.arch .node .d{font-size:11.5px;color:var(--txt-2);margin-top:4px}
+.arch .node .tag{position:absolute;top:-9px;right:12px;font-family:var(--mono);font-size:9px;letter-spacing:1px;background:#0c1a30;border:1px solid var(--line-2);color:var(--txt-3);padding:2px 7px;border-radius:20px}
+
+/* ---------- section ---------- */
+.sec{margin-top:42px}
+.sec-h{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.sec-h .idx{font-family:var(--mono);font-size:12px;color:#08152b;background:var(--blue);width:26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-weight:600;box-shadow:0 4px 12px rgba(56,189,248,.4)}
+.sec-h h2{font-family:'Bai Jamjuree';font-weight:600;font-size:18px;letter-spacing:.3px}
+.sec-h .en{font-family:var(--mono);font-size:11px;color:var(--txt-3);letter-spacing:1px}
+.sec-h .rule{flex:1;height:1px;background:var(--line)}
+
+/* ---------- flow track ---------- */
+.flow{display:flex;align-items:stretch;flex-wrap:wrap;gap:10px}
+.step{position:relative;flex:1;min-width:150px;border:1px solid var(--line-2);border-radius:var(--r);padding:14px 14px;background:linear-gradient(180deg,rgba(18,36,63,.66),rgba(11,24,45,.5))}
+.step .st-top{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;box-shadow:0 0 0 3px rgba(255,255,255,.06)}
+.step .code{font-family:var(--mono);font-size:11px;font-weight:600;letter-spacing:.5px}
+.step .lbl{font-weight:600;font-size:13.5px;color:#fff}
+.step .desc{font-size:11.8px;color:var(--txt-2);margin-top:4px}
+.step .who{display:inline-block;margin-top:8px;font-family:var(--mono);font-size:9.5px;letter-spacing:.5px;color:var(--txt-3);border:1px solid var(--line);border-radius:20px;padding:2px 8px}
+.arrow{align-self:center;color:var(--txt-3);font-size:20px;line-height:1;flex:0 0 auto}
+.branch{border-style:dashed;opacity:.92}
+.branch .lbl{color:var(--red)}
+
+/* status dot colors */
+.s-sub{background:var(--amber)} .s-app{background:var(--blue)} .s-asg{background:var(--violet)}
+.s-prog{background:var(--blue)} .s-done{background:var(--green)} .s-ret{background:var(--red)} .s-pend{background:var(--amber)}
+
+/* note line under a flow */
+.note{margin-top:12px;display:flex;gap:9px;align-items:flex-start;font-size:12px;color:var(--txt-2);background:rgba(56,189,248,.06);border-left:3px solid var(--blue);border-radius:0 10px 10px 0;padding:9px 13px}
+.note b{color:#fff;font-weight:600}
+.note.green{border-color:var(--green);background:rgba(52,211,153,.07)}
+.note.teal{border-color:var(--teal);background:rgba(45,212,191,.07)}
+.note.amber{border-color:var(--amber);background:rgba(251,191,36,.07)}
+
+/* ---------- data relationship chain ---------- */
+.chain{display:flex;align-items:center;flex-wrap:wrap;gap:10px;justify-content:center;padding:6px 0 2px}
+.entity{border:1.5px solid;border-radius:var(--r);padding:13px 16px;min-width:150px;text-align:center;background:rgba(11,24,45,.55)}
+.entity .nm{font-family:'Bai Jamjuree';font-weight:700;font-size:15px}
+.entity .meta{font-family:var(--mono);font-size:10px;color:var(--txt-3);margin-top:3px;letter-spacing:.5px}
+.entity.e-ho{border-color:var(--navy);box-shadow:0 6px 20px rgba(59,130,246,.18)}
+.entity.e-so{border-color:var(--orange);box-shadow:0 6px 20px rgba(251,146,60,.18)}
+.entity.e-sr{border-color:var(--teal);box-shadow:0 6px 20px rgba(45,212,191,.18)}
+.link{display:flex;flex-direction:column;align-items:center;color:var(--txt-3);font-family:var(--mono);font-size:9px;letter-spacing:.5px}
+.link .ar{font-size:22px;color:var(--blue);line-height:.8}
+.rollup{margin-top:14px;text-align:center;font-size:12px;color:var(--txt-2)}
+.rollup b{color:var(--green)}
+
+/* ---------- two col helper ---------- */
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:680px){.cols{grid-template-columns:1fr}}
+
+/* ---------- legend ---------- */
+.legend{margin-top:46px;border-top:1px dashed var(--line-2);padding-top:20px;display:flex;flex-wrap:wrap;gap:16px;justify-content:center}
+.leg{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--txt-2);font-family:var(--mono)}
+.foot{margin-top:30px;text-align:center;font-size:10.5px;color:var(--txt-3);font-family:var(--mono);letter-spacing:.5px}
+
+/* entrance animation */
+.sec,.arch,.head{opacity:0;transform:translateY(14px);animation:rise .7s cubic-bezier(.2,.8,.2,1) forwards}
+.arch{animation-delay:.08s}.head{animation-delay:0s}
+.sec:nth-of-type(1){animation-delay:.12s}.sec:nth-of-type(2){animation-delay:.18s}.sec:nth-of-type(3){animation-delay:.24s}
+.sec:nth-of-type(4){animation-delay:.3s}.sec:nth-of-type(5){animation-delay:.36s}.sec:nth-of-type(6){animation-delay:.42s}
+.sec:nth-of-type(7){animation-delay:.48s}.sec:nth-of-type(8){animation-delay:.54s}
+@keyframes rise{to{opacity:1;transform:none}}
+
+@media print{
+  @page{size:A4;margin:12mm}
+  body{background:#0a1a33 !important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body::before{position:absolute}
+  .sec,.arch,.head{opacity:1 !important;transform:none !important;animation:none !important}
+  .sec{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <div class="head">
+    <div class="brand">
+      <div class="logo">S</div>
+      <div>
+        <h1>ServiceMS</h1>
+        <div class="sub">PSP102 · Precise System &amp; Project</div>
+      </div>
+    </div>
+    <div class="title-tag">
+      <div class="doc">System Workflow</div>
+      <div class="big">แผนผังการทำงานของระบบ</div>
+      <div class="small">Maintenance &amp; Support Operations</div>
+    </div>
+  </div>
+
+  <!-- ARCHITECTURE -->
+  <div class="arch">
+    <div class="node"><span class="tag">FRONTEND</span><div class="k">Client</div><div class="v">GitHub Pages</div><div class="d">HTML + Vanilla JS (SPA) · ไม่มีเซิร์ฟเวอร์</div></div>
+    <div class="node"><span class="tag">API</span><div class="k">Edge Function</div><div class="v">/functions/v1/api</div><div class="d">Deno · service-role · จุดเดียวคุมทุกคำสั่ง</div></div>
+    <div class="node"><span class="tag">DATABASE</span><div class="k">Supabase</div><div class="v">PostgreSQL</div><div class="d">RLS ปิดตาย · เข้าผ่าน API เท่านั้น</div></div>
+    <div class="node"><span class="tag">FILES</span><div class="k">Storage</div><div class="v">Bucket: attachments</div><div class="d">รูป Before/After · PDF · ลายเซ็น</div></div>
+  </div>
+
+  <!-- 1 AUTH -->
+  <div class="sec">
+    <div class="sec-h"><div class="idx">1</div><h2>การเข้าระบบ &amp; สิทธิ์</h2><span class="en">AUTH / ROLES</span><div class="rule"></div></div>
+    <div class="flow">
+      <div class="step"><div class="st-top"><span class="dot s-app"></span><span class="code" style="color:var(--blue)">LOGIN</span></div><div class="lbl">Username + Password</div><div class="desc">ตรวจรหัสด้วย bcrypt ในตาราง users</div></div>
+      <div class="arrow">→</div>
+      <div class="step"><div class="st-top"><span class="dot s-asg"></span><span class="code" style="color:var(--violet)">SESSION</span></div><div class="lbl">Token 8 ชั่วโมง</div><div class="desc">เก็บใน sessions · หมดอายุอัตโนมัติ</div></div>
+      <div class="arrow">→</div>
+      <div class="step"><div class="st-top"><span class="dot s-done"></span><span class="code" style="color:var(--green)">ROLE</span></div><div class="lbl">3 บทบาท</div><div class="desc">Manager · Section · Project</div></div>
+    </div>
+    <div class="note"><span>🔐</span><div><b>Manager</b> = ทุกสิทธิ์ + Settings · <b>Section</b> = อนุมัติ/ตีกลับ · <b>Project</b> = สร้างเอกสาร · เมนูแสดงตามสิทธิ์อัตโนมัติ</div></div>
+  </div>
+
+  <!-- 2 DATA RELATIONSHIP -->
+  <div class="sec">
+    <div class="sec-h"><div class="idx">2</div><h2>ความสัมพันธ์ของเอกสาร</h2><span class="en">DATA CHAIN</span><div class="rule"></div></div>
+    <div class="chain">
+      <div class="entity e-ho"><div class="nm">Project Handover</div><div class="meta">JOB-NO · งบประกัน</div></div>
+      <div class="link"><span class="ar">→</span><span>1 : N</span></div>
+      <div class="entity e-so"><div class="nm">Service Order</div><div class="meta">SO-YYYY-NNN · งานซ่อม</div></div>
+      <div class="link"><span class="ar">→</span><span>1 : 1</span></div>
+      <div class="entity e-sr"><div class="nm">Service Report</div><div class="meta">SR-YYYY-NNN · ผลซ่อม</div></div>
+    </div>
+    <div class="rollup">โครงการ 1 งาน เปิดใบซ่อมได้หลายใบ · ทุกใบซ่อมเปิดได้ <b>1 รายงาน</b> · ค่าใช้จ่ายจากรายงาน <b>รวมยอดกลับเข้างบประกันของโครงการ</b> โดยอัตโนมัติ</div>
+  </div>
+
+  <!-- 3 HANDOVER -->
+  <div class="sec">
+    <div class="sec-h"><div class="idx">3</div><h2>การส่งมอบโครงการ</h2><span class="en">PROJECT HANDOVER</span><div class="rule"></div></div>
+    <div class="flow">
+      <div class="step"><div class="st-top"><span class="dot s-sub"></span><span class="code" style="color:var(--amber)">SUBMITTED</span></div><div class="lbl">สร้าง/ยื่นเอกสาร</div><div class="desc">ข้อมูลลูกค้า · งบ · ระยะประกัน</div><span class="who">PROJECT</span></div>
+      <div class="arrow">→</div>
+      <div class="step"><div class="st-top"><span class="dot s-app"></span><span class="code" style="color:var(--blue)">APPROVED</span></div><div class="lbl">อนุมัติ</div><div class="desc">เริ่มใช้เปิดงานซ่อมได้</div><span class="who">SECTION / MANAGER</span></div>
+      <div class="arrow">→</div>
+      <div class="step"><div class="st-top"><span class="dot s-done"></span><span class="code" style="color:var(--green)">COMPLETED</span></div><div class="lbl">ปิดโครงการ</div><div class="desc">สิ้นสุดการรับประกัน</div><span class="who">MANAGER</span></div>
+      <div class="arrow">⤵</div>
+      <div class="step branch"><div class="st-top"><span class="dot s-ret"></span><span class="code" style="color:var(--red)">RETURNED</span></div><div class="lbl">ตีกลับ</div><div class="desc">แนบคอมเมนต์ → แก้แล้วยื่นใหม่ (RESUBMITTED)</div></div>
+    </div>
+  </div>
+
+  <!-- 4 LBS -->
+  <div class="sec">
+    <div class="sec-h"><div class="idx">4</div><h2>งาน LBS &amp; Support</h2><span class="en">LBS &amp; SUPPORT WORK</span><div class="rule"></div></div>
+    <div class="flow">
+      <div class="step"><div class="st-top"><span class="dot s-sub"></span><span class="code" style="color:var(--amber)">SUBMITTED</span></div><div class="lbl">ยื่นคำขอ</div><div class="desc">ระบุประเภทงาน · รายละเอียด</div><span class="who">PROJECT</span></div>
+      <div class="arrow">→</div>
+      <div class="step"><div class="st-top"><span class="dot s-app"></span><span class="code" style="color:var(--blue)">APPROVED</span></div><div class="lbl">อนุมัติ</div><span class="who">SECTION</span></div>
+      <div class="arrow">→</div>
+      <div class="step"><div class="st-top"><span class="dot s-asg"></span><span class="code" style="color:var(--violet)">ASSIGNED</span></div><div class="lbl">จัดทีม + วันที่</div><div class="desc">มอบหมายช่าง · ขึ้นปฏิทิน</div><span class="who">MANAGER</span></div>
+      <div class="arrow">→</div>
+      <div class="step"><div class="st-top"><span class="dot s-done"></span><span class="code" style="color:var(--green)">COMPLETED</span></div><div class="lbl">ปิดงาน</div><div class="desc">ออก Work Report ได้</div></div>
+    </div>
+    <div class="note green"><span>📝</span><div><b>Work Report</b> (เมื่อ COMPLETED): สรุปงาน + รูป Before/After + <b>ลายเซ็น 2 ช่อง</b> (ผู้ปฏิบัติงาน / ลูกค้า) → พิมพ์ PDF</div></div>
+  </div>
+
+  <!-- 5 SERVICE ORDER -->
+  <div class="sec">
+    <div class="sec-h"><div class="idx">5</div><h2>ใบสั่งซ่อม</h2><span class="en">SERVICE ORDER</span><div class="rule"></div></div>
+    <div class="flow">
+      <div class="step"><div class="st-top"><span class="dot s-pend"></span><span class="code" style="color:var(--amber)">PENDING</span></div><div class="lbl">เปิดใบซ่อม</div><div class="desc">อ้างอิงโครงการ (JOB-NO) · ออกเลข SO อัตโนมัติ</div></div>
+      <div class="arrow">→</div>
+      <div class="step"><div class="st-top"><span class="dot s-prog"></span><span class="code" style="color:var(--blue)">IN_PROGRESS</span></div><div class="lbl">จัดทีม / ดำเนินการ</div><div class="desc">มอบหมายช่าง · ขึ้นปฏิทินทีม</div><span class="who">MANAGER</span></div>
+      <div class="arrow">→</div>
+      <div class="step"><div class="st-top"><span class="dot s-done"></span><span class="code" style="color:var(--green)">DONE</span></div><div class="lbl">ซ่อมเสร็จ</div><div class="desc">พร้อมออก Service Report</div></div>
+    </div>
+    <div class="note amber"><span>🔁</span><div>เมื่อเปิดใบซ่อมที่อ้างอิงโครงการ ระบบจะ <b>+1 จำนวนครั้งซ่อม (repair_count)</b> ของโครงการนั้น</div></div>
+  </div>
+
+  <!-- 6 SERVICE REPORT -->
+  <div class="sec">
+    <div class="sec-h"><div class="idx">6</div><h2>รายงานการซ่อม</h2><span class="en">SERVICE REPORT</span><div class="rule"></div></div>
+    <div class="flow">
+      <div class="step"><div class="st-top"><span class="dot s-prog"></span><span class="code" style="color:var(--blue)">IN_PROGRESS</span></div><div class="lbl">สร้างรายงาน</div><div class="desc">อ้างอิง S.O. (ซ่อนตัวที่ใช้ไปแล้ว) · ระบุความเสียหาย · ค่าแรง/ค่าของ</div></div>
+      <div class="arrow">→</div>
+      <div class="step"><div class="st-top"><span class="dot s-done"></span><span class="code" style="color:var(--green)">DONE</span></div><div class="lbl">ปิดรายงาน</div><div class="desc">กรอกรายละเอียดซ่อม + รูป + ไฟล์ + ลายเซ็น</div></div>
+    </div>
+    <div class="cols" style="margin-top:12px">
+      <div class="note teal"><span>🛠️</span><div>เมื่อเลือก <b>DONE</b> จะเปิดช่อง: รายละเอียดการซ่อม · รูป <b>Before/After</b> (เลือกหรือถ่ายจากกล้อง) · แนบ <b>PDF</b> ผลทดสอบ · <b>ลายเซ็น 2 ช่อง</b></div></div>
+      <div class="note"><span>💾</span><div>ทุกอย่าง <b>บันทึกถาวร</b> ลง Database + Storage → ดูย้อนหลังได้ และ <b>ออกใน PDF</b> รายงานฉบับสมบูรณ์</div></div>
+    </div>
+  </div>
+
+  <!-- 7 TEAM -->
+  <div class="sec">
+    <div class="sec-h"><div class="idx">7</div><h2>ทีม &amp; ตารางงาน</h2><span class="en">TEAM &amp; SCHEDULING</span><div class="rule"></div></div>
+    <div class="flow">
+      <div class="step"><div class="st-top"><span class="dot s-app"></span><span class="code" style="color:var(--blue)">ASSIGN</span></div><div class="lbl">จัดทีมเข้างาน</div><div class="desc">เลือกช่างให้ S.O. / LBS</div></div>
+      <div class="arrow">→</div>
+      <div class="step"><div class="st-top"><span class="dot s-asg"></span><span class="code" style="color:var(--violet)">CALENDAR</span></div><div class="lbl">ปฏิทินรวม</div><div class="desc">เห็นงานทุกชิ้นตามวัน · กันชนกัน</div></div>
+      <div class="arrow">→</div>
+      <div class="step"><div class="st-top"><span class="dot s-done"></span><span class="code" style="color:var(--green)">MEMBERS</span></div><div class="lbl">ข้อมูลสมาชิก</div><div class="desc">รูปถ่าย · สถานะว่าง/ไม่ว่าง · งานที่ถือ</div></div>
+    </div>
+  </div>
+
+  <!-- 8 NOTIFY -->
+  <div class="sec">
+    <div class="sec-h"><div class="idx">8</div><h2>แจ้งเตือน &amp; บันทึกประวัติ</h2><span class="en">NOTIFY / AUDIT</span><div class="rule"></div></div>
+    <div class="flow">
+      <div class="step"><div class="st-top"><span class="dot s-prog"></span><span class="code" style="color:var(--blue)">EVENT</span></div><div class="lbl">เหตุการณ์สำคัญ</div><div class="desc">สร้าง/อนุมัติ/ปิดงาน</div></div>
+      <div class="arrow">→</div>
+      <div class="step"><div class="st-top"><span class="dot s-asg"></span><span class="code" style="color:var(--violet)">PUSH</span></div><div class="lbl">LINE + Email</div><div class="desc">ส่งจริงจาก Edge Function</div></div>
+      <div class="arrow">→</div>
+      <div class="step"><div class="st-top"><span class="dot s-done"></span><span class="code" style="color:var(--green)">AUDIT LOG</span></div><div class="lbl">บันทึกประวัติ</div><div class="desc">ใครทำอะไร เมื่อไร · ตรวจสอบย้อนหลัง</div></div>
+    </div>
+  </div>
+
+  <!-- LEGEND -->
+  <div class="legend">
+    <div class="leg"><span class="dot s-sub"></span>SUBMITTED / PENDING</div>
+    <div class="leg"><span class="dot s-app"></span>APPROVED / IN_PROGRESS</div>
+    <div class="leg"><span class="dot s-asg"></span>ASSIGNED</div>
+    <div class="leg"><span class="dot s-done"></span>DONE / COMPLETED</div>
+    <div class="leg"><span class="dot s-ret"></span>RETURNED</div>
+  </div>
+
+  <div class="foot">ServiceMS · PSP102 Service Maintenance &amp; Support — Workflow Blueprint</div>
+</div>
+</body>
+</html>
